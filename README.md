@@ -1,456 +1,471 @@
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=Space+Grotesk&weight=700&size=42&pause=1000&color=0EA5E9&center=true&vCenter=true&width=600&lines=🛰️+GalamseySentinel;Illegal+Mining+Detection;Satellite+Intelligence" alt="GalamseySentinel" />
+# 🛰️ GalamseySentinel
+
+### Satellite Intelligence for Illegal Mining Detection in Ghana
 
 <br/>
 
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.36-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![Google Earth Engine](https://img.shields.io/badge/Google_Earth_Engine-4285F4?style=for-the-badge&logo=google&logoColor=white)
-![Sentinel-2](https://img.shields.io/badge/Sentinel--2-ESA%2FCopernicus-003247?style=for-the-badge)
-![License](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)
+[![Python](https://img.shields.io/badge/Python-3.11-blue?style=flat-square&logo=python&logoColor=white)](https://python.org)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.36-red?style=flat-square&logo=streamlit&logoColor=white)](https://streamlit.io)
+[![Earth Engine](https://img.shields.io/badge/Google_Earth_Engine-API-4285F4?style=flat-square&logo=google&logoColor=white)](https://earthengine.google.com)
+[![Sentinel-2](https://img.shields.io/badge/Sentinel--2-ESA%20Copernicus-003247?style=flat-square)](https://sentinel.esa.int)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](LICENSE)
+[![Prototype](https://img.shields.io/badge/Status-Research_Prototype-f59e0b?style=flat-square)]()
 
 <br/>
 
-> **Decision-support tool for environmental agencies and NGOs** — detecting likely illegal artisanal gold mining ("galamsey") in Ghana from free satellite imagery, classifying it against other land-cover changes, and ranking sites by real environmental severity.
+**A decision-support tool for environmental agencies and NGOs.**
+Detects likely illegal artisanal gold mining ("galamsey") from free satellite imagery,
+classifies it against other land-cover changes, and ranks sites by real environmental severity —
+so agencies know *which sites to act on first*, not just *that something changed*.
 
 <br/>
 
-[🚀 Live Demo](#deployment) · [📖 Methodology](#methodology) · [⚙️ Setup](#setup) · [🤝 Contributing](#contributing)
-
----
+[**⚙️ Setup**](#%EF%B8%8F-setup) · [**🧪 Methodology**](#-methodology) · [**🌊 Monitoring Regions**](#-monitoring-regions) · [**🚀 Deploy**](#-deployment) · [**⚠️ Responsible Use**](#%EF%B8%8F-responsible-use)
 
 </div>
 
-## ⚠️ Important — Read First
+---
 
-> **This is a research/demonstration prototype, not an official government tool.**
+## ⚠️ Read Before Using
 
-GalamseySentinel is designed as **decision-support for institutional users** — environmental agencies, NGOs, and researchers. It is **not** a real-time surveillance platform, a tool for public vigilante enforcement, or a replacement for Ghana's existing deployed monitoring systems.
+> **This is a research prototype, not an official government tool.**
 
-**Real systems already exist.** The [Ghana Minerals Commission](https://www.mincomgh.org/) digital monitoring programme, the **National Mine Surveillance Centre (NMSC)**, and numerous NGO satellite-analysis efforts are already deployed. This prototype demonstrates a specific technical contribution — **change classification + severity prioritization** — that could complement those systems, not compete with them.
+This tool is designed for **institutional users only** — environmental agencies, NGOs, and researchers operating within established legal and operational frameworks. It is not a real-time surveillance platform and must not be used to direct enforcement action without human verification.
 
-**On safety:** Given documented violence against anti-galamsey enforcement personnel in Ghana, the institutional view (precise coordinates) is intentionally separated from the public view (aggregate statistics only). Precise site data must only be shared through secure institutional channels.
+**Real systems already exist.** The [Ghana Minerals Commission](https://www.mincomgh.org/) digital monitoring programme, the **National Mine Surveillance Centre (NMSC)**, and NGO satellite-analysis efforts are already deployed in Ghana. GalamseySentinel demonstrates a specific technical methodology — *change classification + severity prioritization* — that could complement those systems.
+
+**On safety:** Given documented violence against anti-galamsey enforcement personnel in Ghana, this tool separates the institutional view (precise coordinates, restricted) from the public view (aggregate statistics only, no actionable locations).
 
 ---
 
 ## 🌍 The Problem
 
-Illegal artisanal gold mining — known in Ghana as **galamsey** — is one of the country's most severe environmental crises:
+Illegal artisanal gold mining — **galamsey** — is one of Ghana's most severe environmental crises.
 
-- 🏞️ Over **60% of Ghana's water bodies** are contaminated by mining sediment and mercury
-- 🌳 Thousands of hectares of forest reserves destroyed annually
-- ☠️ Mercury poisoning affecting downstream communities dependent on river water
-- 🚨 Enforcement agencies face an information overload problem — **every land change looks the same from space**
+| Impact | Scale |
+|--------|-------|
+| 🏞️ Contaminated water bodies | Over 60% of Ghana's rivers affected |
+| 🌳 Forest destruction | Thousands of hectares lost annually |
+| ☠️ Mercury poisoning | Downstream communities at risk |
+| 🚨 Enforcement capacity | Severely outpaced by rate of activity |
 
-The challenge isn't detecting change. It's distinguishing *mining* from farming, construction, and natural events — and then knowing *which sites to prioritize* when resources are limited.
+**The core problem isn't detection — it's discrimination and prioritization.**
 
-**That's what GalamseySentinel solves.**
+Every land change looks similar from space. Agricultural clearing, construction, natural events, and illegal mining all produce the same raw signal: bare soil where vegetation used to be. Enforcement agencies with limited resources need to know *which sites are actually mining*, and *which of those are causing the most harm right now*.
+
+That's what GalamseySentinel is built to solve.
 
 ---
 
-## ✨ Features
+## ✨ What It Does
 
-<table>
-<tr>
-<td width="50%">
+### 🔭 Satellite Change Detection
+Fetches **Sentinel-2 Surface Reflectance** imagery from Google Earth Engine for any date range and computes two independent change signals:
 
-### 🔭 Real Satellite Change Detection
-- Fetches **Sentinel-2 Surface Reflectance** imagery via Google Earth Engine
-- Computes **NDVI** (vegetation loss) and **NDTI** (water turbidity) change signals
-- Auto-adapts to Ghana's wet season cloud cover
-- 4 preset river corridor regions + custom bounding box support
+- **NDVI delta** — vegetation loss (the primary bare-soil/mining signal)
+- **NDTI delta** — water turbidity increase (the river-contamination signal)
 
-</td>
-<td width="50%">
+Automatically handles Ghana's cloudy wet season by relaxing cloud-cover thresholds progressively until usable imagery is found.
+
+---
 
 ### 🧠 Mining vs. Other-Change Classification
-- **Shape irregularity** — mining scars are lobate/pitted vs. rectangular agricultural fields
-- **Water proximity** — alluvial gold mining clusters near rivers
-- **Spectral bare-soil signature** — iron-stained mining subsoil vs. topsoil from farming
-- Fully documented, explainable scoring — no black-box ML
+Not every vegetation-loss signal is mining. GalamseySentinel uses three documented signals to distinguish mining from agriculture, construction, and natural change:
 
-</td>
-</tr>
-<tr>
-<td width="50%">
+| Signal | How It Works | Why It Matters |
+|--------|-------------|----------------|
+| **Shape irregularity** | Mining scars are lobate and pitted. Agricultural fields are rectangular. Computed via Shape Index = perimeter / (2√πA) | Separates excavation patterns from field geometry |
+| **Water proximity** | Uses JRC Global Surface Water to score distance to rivers and water bodies | Alluvial gold mining clusters near rivers — proximity is both a mining indicator and a harm amplifier |
+| **Spectral bare-soil** | Mining exposes iron-stained mineral subsoil with a distinct SWIR/Red ratio vs. agricultural topsoil. Uses Bare Soil Index (BSI) | Spectral fingerprint of mining subsoil vs. topsoil |
 
-### ⚖️ Environmental Severity Ranking
-- **Drinking-water contamination risk** (45% weight) — proximity to water bodies
-- **Area expansion rate** (30% weight) — is this site actively growing?
-- **Protected-area proximity** (25% weight) — forest reserves and WDPA zones
-- Ranked list of sites so agencies prioritize the worst first
-
-</td>
-<td width="50%">
-
-### 📊 Dual-View Dashboard
-- **🏛️ Institutional view** — precise coordinates, severity rankings, score breakdowns, before/after imagery layers
-- **🌍 Public view** — aggregate regional statistics only, no actionable coordinates
-- Historical trend tracking via SQLite — watch corridors improve or worsen over time
-
-</td>
-</tr>
-</table>
+> The scoring is **rule-based and fully explainable** — no black-box ML. A trained classifier with labeled field data is the intended next step with institutional partnership.
 
 ---
 
-## 🖥️ Dashboard Preview
+### ⚖️ Environmental Severity Ranking
+The ranked list — not a flat alert dump — is the core value for agencies with limited enforcement resources.
 
-<div align="center">
+| Component | Weight | Rationale |
+|-----------|--------|-----------|
+| 💧 Drinking water proximity | **45%** | Mercury via river runoff is the primary public health impact |
+| 📈 Area expansion rate | **30%** | Actively growing sites represent escalating harm |
+| 🌿 Protected area proximity | **25%** | Legal severity + biodiversity impact |
 
-| Institutional View | Public Aggregate View |
-|---|---|
-| Interactive map with severity-ranked site markers | Regional statistics and corridor trend charts |
-| NDVI & NDTI satellite overlay layers | No precise coordinates — responsibly scoped |
-| Score breakdown bars per site | All-corridor summary table |
-| Before/after classification signals | Historical area trend charts |
+| Level | Score | Action |
+|-------|-------|--------|
+| 🔴 **CRITICAL** | ≥ 0.80 | Immediate response — high water risk + active expansion |
+| 🟠 **HIGH** | 0.60–0.79 | Priority within current enforcement cycle |
+| 🟡 **MODERATE** | 0.35–0.59 | Monitor — review at next scheduled patrol |
+| 🟢 **LOW** | < 0.35 | Low risk — possible false positive |
 
-</div>
+---
+
+### 📊 Dual-View Dashboard
+
+| 🏛️ Institutional View | 🌍 Public View |
+|-----------------------|----------------|
+| Interactive dark-theme map with severity-ranked site markers | Regional-level overview map only |
+| NDVI & NDTI satellite image overlays | No precise coordinates — intentionally coarse |
+| Per-site score breakdown with animated signal bars | Aggregate area and severity statistics |
+| Classification signals explained per site | All-corridor comparison table |
+| Historical trend charts by corridor | Quarter-over-quarter trend |
 
 ---
 
 ## 🏗️ Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                        GalamseySentinel                          │
-├─────────────┬──────────────┬───────────────┬────────────────────┤
-│  imagery.py │change_detect │classification │    severity.py     │
-│             │    ion.py    │     .py       │                    │
-│ • GEE fetch │ • NDVI delta │ • Shape index │ • Water proximity  │
-│ • Cloud mask│ • NDTI delta │ • JRC water   │ • Expansion rate   │
-│ • Composites│ • Vectorize  │ • Spectral BSI│ • Protected areas  │
-│ • 4 presets │ • Band stats │ • Likelihood  │ • Severity ranking │
-└─────────────┴──────────────┴───────────────┴────────────────────┘
-                                    │
-                              trends.py
-                           SQLite persistence
-                           Historical tracking
-                                    │
-                               app.py
-                     Streamlit Dashboard (dark UI)
-              ┌─────────────────┬──────────────────┐
-              │ Institutional   │   Public/Agg      │
-              │ (precise coords)│ (aggregate only)  │
-              └─────────────────┴──────────────────┘
+Sentinel-2 Imagery (ESA/Copernicus via Google Earth Engine)
+         │
+         ▼
+   src/imagery.py          ← Cloud-masked composites, 4 preset corridors
+         │
+         ▼
+src/change_detection.py    ← NDVI delta, NDTI delta, candidate polygons
+         │
+         ▼
+src/classification.py      ← Shape index, water proximity, spectral BSI
+         │                    → mining_likelihood score [0–1]
+         ▼
+   src/severity.py         ← Drinking water risk, expansion rate, protected areas
+         │                    → severity_score [0–1], ranked DataFrame
+         ▼
+   src/trends.py           ← SQLite persistence, historical trend queries
+         │
+         ▼
+       app.py              ← Streamlit dashboard
+    ┌──────────────────────────────────┐
+    │  Institutional  │  Public/Agg   │
+    │  (precise)      │  (aggregate)  │
+    └──────────────────────────────────┘
 ```
 
 ---
 
 ## ⚙️ Setup
 
-### Prerequisites
+### Requirements
 
 | Requirement | Version | Notes |
-|---|---|---|
+|-------------|---------|-------|
 | Python | 3.9 – 3.12 | 3.11 recommended |
-| Google Earth Engine account | Free | Research/non-commercial use |
-| Windows / macOS / Linux | — | Tested on Windows 11 |
+| Google Earth Engine | Free account | Research/non-commercial |
+| OS | Windows / macOS / Linux | Tested on Windows 11 |
 
-> ⚠️ **OneDrive warning:** If your project folder is inside OneDrive, move it to a plain path (e.g. `C:\Projects\GalamseySentinel`) before continuing. OneDrive can corrupt Python virtual environments.
-
----
-
-### Step 1 — Sign up for Google Earth Engine
-
-This is the only manual step and the most common failure point.
-
-1. Go to **[https://earthengine.google.com/](https://earthengine.google.com/)** → **Get Started**
-2. Sign in with your Google account
-3. Select **non-commercial / research use**
-4. Approval is usually instant (may take up to 24 hours)
-5. Go to **[https://console.cloud.google.com](https://console.cloud.google.com)** → create a project
-6. Register it at **[https://code.earthengine.google.com/register](https://code.earthengine.google.com/register)**
+> **OneDrive users:** Move the project folder to a plain path like `C:\Projects\GalamseySentinel` before starting. OneDrive sync can corrupt virtual environments.
 
 ---
 
-### Step 2 — Clone and install
+### 1 · Sign up for Google Earth Engine
+
+This is the **only manual step** and the most common setup failure point. Do it before anything else.
+
+1. Go to **[earthengine.google.com](https://earthengine.google.com/)** → Get Started
+2. Sign in with a Google account → select **non-commercial / research use**
+3. Approval is usually instant (up to 24 hours)
+4. Create a Google Cloud project at **[console.cloud.google.com](https://console.cloud.google.com)**
+5. Register it with Earth Engine at **[code.earthengine.google.com/register](https://code.earthengine.google.com/register)**
+
+---
+
+### 2 · Clone and install
 
 ```bash
 git clone https://github.com/Eddiegah/GalamseySentinel.git
 cd GalamseySentinel
 
-# Create virtual environment
+# Windows
 py -3.11 -m venv venv
-
-# Activate (Windows)
 venv\Scripts\activate
 
-# Activate (macOS/Linux)
+# macOS / Linux
+python3.11 -m venv venv
 source venv/bin/activate
 
-# Install dependencies
 pip install -r requirements.txt
 ```
 
 ---
 
-### Step 3 — Authenticate Earth Engine
+### 3 · Authenticate Earth Engine
 
 ```bash
 earthengine authenticate
 ```
 
-A browser window opens → log in with your GEE-registered Google account → click **Allow** → copy the code → paste it back in the terminal.
+A browser window opens → sign in → click **Allow** → copy the authorization code → paste it back in the terminal.
 
-You'll see: `Successfully saved authorization token.`
-
----
-
-### Step 4 — Update your project ID
-
-In `app.py`, `src/imagery.py`, and `test_gee_connection.py`, replace `'galamsey-sentinel-503406'` with your own GEE project ID.
+```
+Successfully saved authorization token.   ✓
+```
 
 ---
 
-### Step 5 — Verify the connection
+### 4 · Set your project ID
+
+In `app.py`, `src/imagery.py`, and `test_gee_connection.py`, replace:
+
+```python
+# Before
+ee.Initialize(project='galamsey-sentinel-503406')
+
+# After — use your own GEE project ID
+ee.Initialize(project='your-project-id-here')
+```
+
+---
+
+### 5 · Verify the connection
 
 ```bash
 python test_gee_connection.py
 ```
 
-Expected output:
+Expected:
 ```
 ✓ earthengine-api imported successfully
 ✓ Earth Engine initialized
-✓ Query returned N image(s) for Jan–Mar 2024 near Accra
-✓ Mean NDVI for Pra corridor: 0.XXXX
+✓ Query returned 3 image(s) for Jan–Mar 2024 near Accra
+✓ Mean NDVI for Pra corridor: 0.6400
 ✓ ALL TESTS PASSED — Earth Engine is working correctly
+  You can now run: streamlit run app.py
 ```
 
 ---
 
-### Step 6 — Launch
+### 6 · Launch
 
 ```bash
 streamlit run app.py
 ```
 
-Open **[http://localhost:8501](http://localhost:8501)** in your browser.
+Open **[localhost:8501](http://localhost:8501)**
 
 ---
 
 ## 🌊 Monitoring Regions
 
-| Corridor | Location | Why It Matters |
-|---|---|---|
-| **Pra River** | Central Ghana | Most heavily affected — extensive mercury contamination reported |
-| **Ankobra River** | Southwest Ghana | Major artisanal mining basin, feeds coastal communities |
-| **Birim River** | Eastern Region | Flows through Atewa Range buffer zone — critical biodiversity |
-| **Offin River** | Central Region | Tributary hotspot, active enforcement area |
+| Corridor | Bounds | Why It Matters |
+|----------|--------|----------------|
+| 🏞️ **Pra River** | Central Ghana | Most heavily documented — severe mercury contamination, feeds major communities |
+| 🌊 **Ankobra River** | Southwest Ghana | Major artisanal mining basin, supplies coastal water intakes |
+| 🌿 **Birim River** | Eastern Region | Adjacent to Atewa Range Forest Reserve — critical biodiversity buffer |
+| 💧 **Offin River** | Central Region | Active tributary hotspot, enforcement priority corridor |
 
-### Recommended date ranges (dry season = better satellite coverage)
+### Best date ranges for clean imagery
 
-| Period | Dates |
-|---|---|
-| Baseline | `2023-11-01` → `2024-01-31` |
-| Current | `2024-11-01` → `2025-01-31` |
+Ghana's wet season (April–October) brings heavy cloud cover. Dry-season windows give the sharpest results:
 
-Ghana's wet season (April–October) produces heavy cloud cover. The tool automatically relaxes cloud thresholds to find usable imagery, but dry-season windows give the cleanest results.
+```
+Baseline:  2023-11-01  →  2024-01-31   (dry season)
+Current:   2024-11-01  →  2025-01-31   (dry season)
+```
+
+The tool auto-relaxes cloud thresholds (20% → 35% → 50% → 70% → 80%) if no imagery is found at the default setting.
 
 ---
 
 ## 🧪 Methodology
 
-### Change Detection Signals
+### Change Detection
 
-| Signal | Index | Formula | What It Detects |
-|---|---|---|---|
-| Vegetation loss | **NDVI** | `(B8 - B4) / (B8 + B4)` | Bare ground where forest/vegetation was removed |
-| Water turbidity | **NDTI** | `(B4 - B3) / (B4 + B3)` | Sediment-laden water from mining runoff |
+| Index | Formula | Signal |
+|-------|---------|--------|
+| **NDVI** (Normalized Difference Vegetation Index) | `(B8 − B4) / (B8 + B4)` | Vegetation loss → bare soil exposure |
+| **NDTI** (Normalized Difference Turbidity Index) | `(B4 − B3) / (B4 + B3)` | Water turbidity increase → sediment/mercury runoff |
 
-> NDTI reference: Lacaux et al. (2007), *Remote Sensing of Environment*, 106(2), 119–136
-
----
-
-### Classification Signals
-
-| Signal | Weight | Rationale |
-|---|---|---|
-| **Shape irregularity** | 35% | Mining produces irregular, pitted patches. Agriculture produces rectangular fields. Computed via Shape Index = perimeter / (2√πA) |
-| **Water proximity** | 40% | Alluvial gold mining targets river sediment deposits. Closest indicator + highest harm multiplier. Uses JRC Global Surface Water dataset |
-| **Spectral bare-soil** | 25% | Iron-stained mining subsoil has distinct SWIR/Red ratio vs. agricultural topsoil. Uses Bare Soil Index (BSI) |
-
-> ⚠️ **Important:** This is a **rule-based probability indicator**, not a trained ML classifier. A classifier trained on labeled field data would improve accuracy — that is the intended next step with institutional partnership.
-
-> BSI reference: Deng et al. (2015), *Remote Sensing of Environment*, 163, 15–25
+*NDTI source: Lacaux et al. (2007), Remote Sensing of Environment 106(2)*
 
 ---
 
-### Severity Scoring
+### Classification
 
-| Component | Weight | Data Source |
-|---|---|---|
-| **Drinking water proximity** | 45% | JRC Global Surface Water max extent |
-| **Area expansion rate** | 30% | Historical SQLite records (comparison to prior detection) |
-| **Protected area proximity** | 25% | WDPA (World Database on Protected Areas) — Ghana filter |
+Three signals combined into a mining likelihood score [0–1]:
 
-**Severity levels:**
+```
+mining_likelihood = (0.35 × shape_score)
+                  + (0.40 × water_proximity_score)
+                  + (0.25 × spectral_bare_soil_score)
+```
 
-| Level | Score | Meaning |
-|---|---|---|
-| 🔴 CRITICAL | ≥ 0.80 | Immediate attention — high water risk + active expansion |
-| 🟠 HIGH | 0.60 – 0.79 | Priority response within current enforcement cycle |
-| 🟡 MODERATE | 0.35 – 0.59 | Monitor — warrants review but not emergency |
-| 🟢 LOW | < 0.35 | Low environmental risk — likely false positive or minor |
+> **Important:** This is a probability indicator, not a binary determination. Human review before operational use is essential. A trained ML classifier using labeled field data from government partners is the intended accuracy upgrade path.
+
+*Spectral BSI source: Deng et al. (2015), Remote Sensing of Environment 163*
+
+---
+
+### Severity
+
+```
+severity_score = (0.45 × drinking_water_proximity)
+               + (0.30 × area_expansion_rate)
+               + (0.25 × protected_area_proximity)
+```
+
+Water data: JRC Global Surface Water (Pekel et al., 2016, Nature 540)
+Protected areas: WDPA (IUCN / UNEP-WCMC), filtered to Ghana
 
 ---
 
 ### Known Limitations
 
-| Limitation | Impact | Mitigation |
-|---|---|---|
-| Cloud cover (wet season) | Missed detections Apr–Oct | Auto-threshold relaxation; use dry-season windows |
-| Sentinel-2 resolution (10–20m) | Sites < ~0.5 ha may be missed | Use Planet imagery (commercial) for higher resolution |
-| Classification false positives | Agricultural clearing looks similar to mining | Water proximity and spectral BSI reduce confusion; human review essential |
-| No flow-direction data | Water risk score doesn't account for river direction | Integration with HydroRivers dataset is the next improvement |
-| No identity information | Cannot identify operators or legal status | Coordinates + area only — field verification required |
+| Limitation | Impact | Mitigation in place |
+|------------|--------|---------------------|
+| Wet season cloud cover | Gaps in Apr–Oct coverage | Auto cloud-threshold relaxation |
+| 10–20m resolution | Sites < ~0.5 ha may be missed | Widen date ranges for better compositing |
+| Agricultural false positives | Field clearing looks similar to small mining | Water proximity + spectral BSI reduce confusion |
+| No river flow direction | Water risk ignores upstream/downstream | HydroRivers integration is next planned upgrade |
+| No operator identification | Cannot confirm legal status | Field verification required before action |
 
 ---
 
 ## 🚀 Deployment
 
-### Streamlit Community Cloud (Recommended — Free)
+### Why Streamlit Community Cloud, not Vercel
 
-> **Why not Vercel?** Vercel is for static/serverless apps. GalamseySentinel requires persistent Python processes, SQLite, and GEE authentication — none of which work on Vercel. Streamlit Community Cloud is purpose-built for this.
+Vercel runs serverless functions and static sites — it cannot run persistent Python processes, maintain a SQLite database, or handle the GEE authentication flow. **Streamlit Community Cloud** is free and built exactly for this kind of data dashboard.
 
-#### 1. Set up a GEE Service Account
+---
 
-Local authentication uses your personal browser login. Deployed apps need a **service account**.
+### GEE Service Account (required for deployment)
+
+Local auth uses your browser. Deployed apps need a service account:
 
 ```
-Google Cloud Console → IAM & Admin → Service Accounts → Create
-  Name: galamsey-sentinel-deploy
-  Role: Earth Engine Resource Viewer
+Google Cloud Console
+  → IAM & Admin → Service Accounts → Create Service Account
+  → Name: galamsey-sentinel-deploy
+  → Grant role: Earth Engine Resource Viewer
+  → Keys → Add Key → JSON → Download
 
-→ Keys → Add Key → Create new key (JSON)
-→ Download the JSON file (keep private, never commit)
+Register the service account at:
+  code.earthengine.google.com → Settings → Service Accounts
 ```
 
-Register it at: **[https://code.earthengine.google.com/](https://code.earthengine.google.com/)** → Settings → Service Accounts
+Never commit the JSON key file. It is already in `.gitignore`.
 
-#### 2. Deploy to Streamlit Cloud
+---
 
-1. Push this repo to GitHub (private repo recommended)
-2. Go to **[share.streamlit.io](https://share.streamlit.io)** → New app
-3. Select repo: `Eddiegah/GalamseySentinel`, file: `app.py`
-4. Under **Settings → Secrets**, add:
+### Deploy to Streamlit Community Cloud
+
+```
+1. Push this repo to GitHub
+2. Go to share.streamlit.io → New app
+3. Repo: Eddiegah/GalamseySentinel  |  File: app.py
+4. Settings → Secrets → paste the block below
+5. Click Deploy
+```
 
 ```toml
 [gee_service_account]
 service_account = "galamsey-sentinel-deploy@your-project.iam.gserviceaccount.com"
 private_key = """-----BEGIN RSA PRIVATE KEY-----
-(paste the "private_key" field from your downloaded JSON file)
+(paste the private_key value from your downloaded JSON file)
 -----END RSA PRIVATE KEY-----"""
 ```
 
-5. Click **Deploy** ✅
-
-The `init_ee()` function in `app.py` automatically detects the service account secret and uses it in deployed environments.
+The `init_ee()` function in `app.py` automatically detects this secret and uses service account auth in the deployed environment.
 
 ---
 
 ## 📁 Project Structure
 
 ```
-galamsey-sentinel/
+GalamseySentinel/
+├── app.py                      # Streamlit dashboard — dark UI, dual-view
 │
-├── 🐍 app.py                    # Streamlit dashboard (dark UI, dual-view)
+├── src/
+│   ├── imagery.py              # GEE imagery fetching, 4 preset corridors
+│   ├── change_detection.py     # NDVI/NDTI computation, polygon vectorization
+│   ├── classification.py       # Mining likelihood scoring — documented methodology
+│   ├── severity.py             # Severity/urgency ranking, weighted scoring
+│   └── trends.py               # SQLite persistence, historical trend queries
 │
-├── 📦 src/
-│   ├── imagery.py               # GEE data fetching, 4 preset corridors
-│   ├── change_detection.py      # NDVI/NDTI computation, vectorization
-│   ├── classification.py        # Mining vs. other-change scoring
-│   ├── severity.py              # Severity ranking + weighted scoring
-│   └── trends.py                # SQLite historical tracking
+├── data/                       # SQLite database — gitignored (contains coordinates)
 │
-├── 💾 data/                     # Local SQLite database (gitignored)
+├── .streamlit/
+│   ├── config.toml             # Dark theme + server config
+│   └── secrets.toml.example   # GEE service account template
 │
-├── 🔧 .streamlit/
-│   ├── config.toml              # Dark theme configuration
-│   └── secrets.toml.example    # GEE service account template
-│
-├── 🧪 test_gee_connection.py    # Authentication verification script
-├── 📋 requirements.txt
-├── 📦 packages.txt              # System packages for deployment
-├── 🚫 .gitignore
-└── 📖 README.md
+├── test_gee_connection.py      # Step-by-step auth verification
+├── requirements.txt
+├── packages.txt                # System packages for Streamlit Cloud
+└── .gitignore
 ```
 
 ---
 
 ## 🔬 Testing on the Pra River
 
-The Pra River is one of Ghana's most documented galamsey hotspots. Use this as your validation test:
+The Pra River is Ghana's most documented galamsey hotspot. Use it as your first validation run:
 
 ```
-Region:          Pra River Corridor
-Baseline:        2023-11-01 → 2024-01-31
-Current:         2024-11-01 → 2025-01-31
-NDVI threshold:  -0.15 (default)
-NDTI threshold:  0.08 (default)
+Region:    Pra River Corridor
+Baseline:  2023-11-01  →  2024-01-31
+Current:   2024-11-01  →  2025-01-31
+NDVI:      -0.15  (default)
+NDTI:       0.08  (default)
 ```
 
-**What to expect:**
+**Expected output:**
 - Multiple flagged vegetation-loss sites along the corridor
-- Elevated NDTI delta in river reaches (turbidity from sediment)
-- Sites near the river scoring high on drinking-water proximity
-- Some high-severity sites if they overlap with forest reserve buffers
+- Elevated NDTI in river reaches (turbidity from sediment runoff)
+- Sites close to the river scoring high on drinking-water risk
+- Some high-severity sites near forest reserve buffer zones
 
-Cross-reference against public investigative reporting (Rainforest Alliance, Milieudefensie, GhanaWeb) to validate that flagged sites match known hotspot areas.
+Cross-reference results against investigative reporting from Rainforest Alliance, Milieudefensie, and GhanaWeb to sanity-check that flagged sites match known activity areas.
 
 ---
 
 ## 🤝 Contributing
 
-Contributions are welcome — especially:
+Pull requests and issues are welcome. Areas of highest impact:
 
-- **Labeled training data** — if you have access to verified mining site coordinates (with dates), a trained ML classifier would significantly improve classification accuracy
-- **Additional regions** — presets for Volta, Tano, Ankobra lower reaches
-- **Flow-direction integration** — HydroRivers data for upstream/downstream risk scoring
-- **Field validation** — comparing model output to ground-truth observations
-
-Open an issue or pull request on [GitHub](https://github.com/Eddiegah/GalamseySentinel).
+- **Labeled training data** — verified mining site coordinates with dates would enable a real trained classifier and significantly improve accuracy
+- **Additional river corridors** — Volta, Tano, lower Ankobra presets
+- **HydroRivers integration** — flow-direction data for upstream/downstream risk scoring
+- **Field validation reports** — comparing model output to ground observations
 
 ---
 
 ## 📚 References
 
-| Paper | Used For |
-|---|---|
-| Lacaux et al. (2007). *Remote Sensing of Environment* 106(2). | NDTI water turbidity index |
-| Pekel et al. (2016). *Nature* 540, 418–422. | JRC Global Surface Water dataset |
-| Deng et al. (2015). *Remote Sensing of Environment* 163, 15–25. | Bare Soil Index (BSI) |
-| Carr & Zwick (2007). *Smart Land-Use Analysis using LUCIS.* | Shape irregularity metrics |
-| IUCN / UNEP-WCMC. WDPA database. | Protected area boundaries |
+| Reference | Used for |
+|-----------|----------|
+| Lacaux et al. (2007). *Remote Sensing of Environment* 106(2), 119–136 | NDTI turbidity index |
+| Pekel et al. (2016). *Nature* 540, 418–422 | JRC Global Surface Water dataset |
+| Deng et al. (2015). *Remote Sensing of Environment* 163, 15–25 | Bare Soil Index (BSI) |
+| Carr & Zwick (2007). *Smart Land-Use Analysis using LUCIS* | Shape irregularity metrics |
+| IUCN / UNEP-WCMC. WDPA Protected Planet database | Ghana protected area boundaries |
 
 ---
 
-## ⚖️ Responsible Use Statement
+## ⚖️ Responsible Use
 
-This tool is designed for institutional decision-support within established operational and legal frameworks. Users are responsible for:
+This tool is designed for institutional decision-support within established legal frameworks. Users are responsible for:
 
-- Verifying outputs against field observations before operational use
-- Following applicable Ghanaian law (Minerals Act 2006, Environmental Protection Act)
-- Sharing precise site data only through secure, authorized institutional channels
-- Understanding that classification output is a **probability indicator**, not confirmed ground truth
+- **Verifying outputs** against field observations before any operational use
+- **Following Ghanaian law** — Minerals Act 2006, Environmental Protection Act
+- **Restricting precise coordinates** to secure institutional channels only
+- **Treating scores as probability indicators**, not confirmed detections
 
-**Do not use outputs to direct enforcement action without human verification and appropriate institutional authorization.**
+Do not share the institutional view outputs publicly or use them to direct enforcement without proper authorization and human verification.
 
 ---
 
 ## 📄 License
 
-MIT License — see [LICENSE](LICENSE) file.
+MIT — see [LICENSE](LICENSE).
 
-*This software is provided for research purposes. The authors are not responsible for operational decisions made using outputs from this tool.*
+*Provided for research purposes. The authors are not responsible for operational decisions made using this tool's output.*
 
 ---
 
 <div align="center">
 
-Built with 🛰️ by [Eddiegah](https://github.com/Eddiegah) · Powered by [Google Earth Engine](https://earthengine.google.com/) · [Sentinel-2](https://sentinel.esa.int/web/sentinel/missions/sentinel-2) · [Streamlit](https://streamlit.io/)
+Built by [Eddiegah](https://github.com/Eddiegah) &nbsp;·&nbsp; Powered by [Google Earth Engine](https://earthengine.google.com) · [Sentinel-2](https://sentinel.esa.int) · [Streamlit](https://streamlit.io)
 
 <br/>
 
