@@ -130,7 +130,7 @@ def fetch_sentinel2_composite(
         return image.updateMask(cloud_mask).divide(10000)  # Scale to [0-1] reflectance
 
     # Try progressively more permissive cloud thresholds
-    thresholds_to_try = sorted(set([cloud_threshold, 35, 50, 70, 80]))
+    thresholds_to_try = sorted(set([cloud_threshold, 35, 50, 70, 80, 90]))
 
     for threshold in thresholds_to_try:
         collection = (
