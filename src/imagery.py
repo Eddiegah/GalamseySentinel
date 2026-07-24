@@ -31,6 +31,16 @@ PRESET_REGIONS = {
         "name": "Offin River Corridor",
         "bounds": [-1.9, 6.4, -1.3, 7.0],
         "description": "Central region mining area, Offin River tributary"
+    },
+    "volta_basin_north": {
+        "name": "Volta Basin (Northern)",
+        "bounds": [-1.1, 9.5, -0.4, 10.2],
+        "description": "Northern Ghana mining pressure zone, upper Volta basin"
+    },
+    "tano_river_corridor": {
+        "name": "Tano River Corridor",
+        "bounds": [-2.6, 6.8, -2.0, 7.4],
+        "description": "Western corridor with growing artisanal activity, Tano River"
     }
 }
 
