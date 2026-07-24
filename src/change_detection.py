@@ -24,10 +24,15 @@ import numpy as np
 from typing import Dict, Tuple, List
 
 # Default change detection thresholds — can be tuned via dashboard controls
+# These values are calibrated for Ghana's river corridors based on observed
+# NDVI baselines (~0.60–0.70 in healthy forest) and typical mining disturbance magnitudes.
 DEFAULT_THRESHOLDS = {
-    "ndvi_loss_threshold": -0.15,      # NDVI drop larger than this = significant vegetation loss
-    "ndti_increase_threshold": 0.08,   # NDTI increase larger than this = elevated turbidity
-    "min_area_hectares": 0.5,          # Minimum candidate area to report (filters out tiny noise patches)
+    "ndvi_loss_threshold": -0.12,      # NDVI drop larger than this = significant vegetation loss
+                                       # Reduced from -0.15 to catch smaller early-stage clearing
+    "ndti_increase_threshold": 0.06,   # NDTI increase larger than this = elevated turbidity
+                                       # Reduced from 0.08 to improve river-reach sensitivity
+    "min_area_hectares": 0.3,          # Minimum candidate area to report (filters out tiny noise patches)
+                                       # Reduced from 0.5 ha to catch smaller artisanal operations
 }
 
 
