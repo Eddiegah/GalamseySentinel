@@ -1,0 +1,37 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Local data store (contains detected sites — not for public commit)
+data/*.db
+data/*.sqlite
+
+# Google Earth Engine credential files
+.config/
+credentials
+*credentials*.json
+service_account_key*.json
+gee_service_account*.json
+.earthengine/
+
+# Streamlit secrets (used in deployed app for GEE service account)
+.streamlit/secrets.toml
+
+# Environment and IDE
+.env
+.venv
+*.env
+.idea/
+.vscode/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
